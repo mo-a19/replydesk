@@ -1,0 +1,5 @@
+# ReplyDesk — static site, no build step.
+# The website-import feature runs as a Netlify Function in netlify/functions/.
+[build]
+  publish = "."
+  functions = "netlify/functions"
