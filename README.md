@@ -28,7 +28,7 @@ Open http://localhost:3000. With no keys set, the app runs in a labelled demo mo
 
 - The shop, Northwind Outfitters, is made up.
 - Answers come from **keyword search, not an AI model**.
-- Data sits in server memory, separate for each browser, and is lost on restart. It needs a single running server, so use live mode on serverless hosts.
+- Each browser gets its own data. It sits in server memory, or in Netlify Blobs when hosted on Netlify, where it is cleared after a day or two.
 
 ## Run it for real
 
