@@ -20,7 +20,7 @@ export function Logo() {
 
 const STATUS: Record<Status, [label: string, style: string]> = {
   waiting: ["Needs a person", "bg-amber-tint text-amber-ink"],
-  human: ["With your team", "bg-teal-tint text-teal-dark"],
+  human: ["With your team", "bg-teal text-white"],
   ai: ["AI answering", "bg-canvas text-muted"],
   resolved: ["Resolved", "bg-green-tint text-green-ink"],
 };
