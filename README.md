@@ -1,136 +1,89 @@
-# ReplyDesk — AI Customer Support Agent
+# ReplyDesk
 
-**Instant answers. Humans only when it matters.**
+AI customer support that answers from a business's own documents, shows its sources, and hands over to a person when it isn't sure.
 
-A business adds its help documents and website, and an AI agent answers
-customer questions instantly — with sources — handing over to a human
-whenever it is unsure.
+Built with Next.js, TypeScript, Tailwind CSS, Supabase (Auth, Postgres, pgvector) and OpenAI.
 
-![ReplyDesk logo](assets/replydesk-logo.png)
+![ReplyDesk answering a shipping question with its source, then passing an unknown question to the team](docs/screenshot.jpg)
 
-Design: clean white and light-gray surfaces, charcoal text, deep teal
-primary — a premium support-tool look in the spirit of Linear/Intercom.
+## What it does
 
-## What is in this repo
+- **Cited answers.** Each answer links to the passage it came from.
+- **No guessing.** If the documents don't cover a question, or the model cites nothing real, the customer gets a person instead.
+- **Human handoff.** Requests for a person, refund demands, legal matters and upset customers skip the AI.
+- **Team inbox.** Read the thread, see why it was handed over, reply, resolve, or hand it back to the AI.
+- **Knowledge base.** Paste a document and it is split, embedded and searchable.
+- **Website button.** One script tag adds the chat to any site.
 
-A complete, working demo product in plain HTML, CSS and JavaScript.
-No build step, no dependencies.
+## Run the demo
 
-- **Premium landing page** (white / charcoal / deep teal): sticky nav,
-  hero with a browser-frame demo storefront and a live in-page chat that
-  answers with citations, confidence and human handoff, trust/stats bands,
-  3-step how-it-works, a "Paste your website. It learns your business."
-  showcase with a working Add Website form, features bento grid,
-  with/without comparison, pricing ($29 / $79 / $149, Growth highlighted),
-  FAQ accordion, install snippet and charcoal final CTA/footer.
-- **Customer / Agent / Admin roles**, switchable in one click, sharing one
-  state saved in the browser (`localStorage`).
-- **Chat widget**: suggested questions, typing indicator, answers retrieved
-  from the knowledge base with source citations and confidence, honest
-  fallback, handoff on low confidence / refunds / legal / angry customers /
-  "talk to a human", ticket numbers, email capture and CSAT rating.
-- **Knowledge base**: seeded documents (shipping, returns, refunds, sizing,
-  warranty, hours, pricing), paste-text documents, Q&A pairs, and
-  **Add website** — paste a link and ReplyDesk fetches the page plus up to
-  9 same-domain pages through a Netlify Function, indexes the text, and
-  cites the exact page URL in answers.
-- **Unanswered queue + teach the AI**: teach an answer once, it replies
-  correctly from then on. **Test playground** shows answer, sources and
-  confidence before customers see them.
-- **Agent inbox**: filters, search, transcript, AI summary, suggested
-  reply, assignment, internal notes, tags, saved replies, resolve/reopen.
-  **Tickets board** with SLA timers and overdue flags.
-- **AI controls**: tone, greeting, guardrails, blocked words, and a
-  confidence threshold that really changes handoff behaviour.
-- **Widget customiser** with live preview, **team** list, **plans** with a
-  usage meter and simulated upgrade, **analytics** that move with activity,
-  CSV export and one-click demo reset.
-
-## Honest demo labelling
-
-- The demo business, **Northwind Outfitters**, is fictional. All data is
-  sample data stored only in your browser (`localStorage`) — it is not
-  shared between visitors or devices.
-- **Demo AI** = keyword retrieval over the knowledge base. Answers genuinely
-  come from the documents and pages you add — it never invents policy, and
-  says so when it does not know. No external AI model is called in this
-  static build, and the UI labels it as demo AI.
-- **Payments are simulated.** No real charges, emails or accounts.
-- The website fetch needs the Netlify Function, so it works once deployed
-  on Netlify. Opened as a local file, the app says so honestly and offers
-  paste-text plus a clearly labelled fictional sample website instead.
-  No crawl is ever faked.
-
-## Run it locally
-
-Open `index.html` in a browser, or serve the folder:
+Needs Node.js 22.12 or newer. No accounts or keys.
 
 ```bash
-npx serve .
-# or
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-Everything works locally except the live website fetch (see above).
+Open http://localhost:3000. With no keys set, the app runs in a labelled demo mode:
 
-## Push to GitHub
+- The shop, Northwind Outfitters, is made up.
+- Answers come from **keyword search, not an AI model**.
+- Data sits in server memory, separate for each browser, and is lost on restart. It needs a single running server, so use live mode on serverless hosts.
 
-Create an empty repo named `replydesk` on GitHub first (no README), then
-inside this folder:
+## Run it for real
+
+1. Create a Supabase project. Run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in its SQL editor.
+2. In Supabase, open Authentication, then URL Configuration. Set your site URL and add `https://your-site/auth/callback` as a redirect URL.
+3. Copy `.env.example` to `.env.local` and fill in all four keys.
+4. Run `npm run dev`, create an account, name the workspace and add a document.
+
+The secret keys are only read on the server. A partly filled `.env.local` stops with an error instead of falling back to the demo.
+
+## How an answer is made
+
+```
+Customer message
+  -> rate limit
+  -> handoff rules (no AI call)
+  -> embed the question, find the 6 closest passages in this workspace
+  -> model returns { kind, answer, sources }
+  -> check: is it an answer, and does it cite a passage we sent?
+       yes -> reply with citations
+       no  -> hand over to a person
+```
+
+Replies are not streamed. The check has to finish before a customer sees any text.
+
+## Design decisions
+
+| Decision | Reason |
+| --- | --- |
+| Row level security on every table | The database keeps workspaces apart, even if a query in the app is wrong. |
+| Visitors never reach the database | Chat goes through one API route. Each conversation has a secret token, and only its hash is stored. |
+| No vector index yet | Search covers one workspace at a time, where an exact scan is fast and misses nothing. The migration says when to add one. |
+| AI replies only save while the AI owns the chat | If an agent takes over while the model is thinking, the late AI answer is dropped. |
+| Inbox and chat poll every few seconds | Simple and dependable. Supabase Realtime is the next step for larger teams. |
+
+## Tests
 
 ```bash
-git init
-git add .
-git commit -m "ReplyDesk — AI customer support agent"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/replydesk.git
-git push -u origin main
+npm test
 ```
 
-## Deploy on Netlify
-
-Option A — drag and drop (fastest):
-1. Unzip the code zip.
-2. Netlify → **Add new site → Deploy manually**.
-3. Drag the extracted **folder** in (not the zip file).
-4. Site configuration → change site name: try `replydesk-ai` first,
-   fall back to `mo-replydesk` if taken.
-
-Option B — from GitHub (auto-deploys on every push):
-1. Push this folder to GitHub (commands above).
-2. Netlify → **Add new site → Import an existing project → GitHub** →
-   pick the repo. Build command: leave empty. Publish directory: `.`
-   (`netlify.toml` already sets this, including the functions folder.)
-3. Deploy. The Add-website feature now works through
-   `/.netlify/functions/crawl`.
-
-After deploying, test the website feature: Knowledge Base → Add website →
-paste any public website link → wait for indexed → ask a question about
-that site in the playground and check the citation.
+The schema tests run the real migration in an in-process Postgres with pgvector. They check that one workspace cannot read or write another's data, and that visitors have no direct access. The rest cover answer checks, handoff rules, chat flow and text splitting. CI runs lint, type checks, tests and a production build.
 
 ## Project structure
 
 ```
-index.html                  Landing page + app shell + chat widget
-css/styles.css              White/charcoal/deep-teal theme, responsive
-js/data.js                  Seed data + retrieval engine (also runs in Node)
-js/app.js                   UI: roles, inbox, knowledge, analytics, settings
-assets/replydesk-logo.png   Logo (teal/charcoal on white)
-netlify/functions/crawl.js  Server-side website fetch (SSRF-guarded)
-netlify.toml                Publish + functions config
+src/app/            Pages, server actions and the chat API
+src/components/     Chat, inbox and form components
+src/lib/ai/         Handoff rules, answer checking, demo search
+src/lib/store/      Demo (memory) and live (Supabase, OpenAI) storage
+supabase/           Database schema and security rules
+public/widget.js    The button businesses add to their site
+tests/
 ```
 
-## Production upgrade path
+## Not built yet
 
-This static demo proves the product end to end. The production build uses
-**Next.js + Supabase** (auth, Postgres, pgvector for embeddings) with
-**OpenAI/Claude** chat via a server route or Netlify Function — API keys
-in environment variables only, never in client code — plus Stripe billing,
-Resend email, and real multi-user workspaces.
-
-## Security notes (crawl function)
-
-- http/https only; localhost, `.local` and private/link-local IP hosts blocked
-- Redirect targets re-checked against the same blocklist
-- 8-second timeout and 1.5 MB cap per page, max 10 pages
-- Scripts, styles, nav/header/footer stripped before indexing
+Website import, inviting teammates, email alerts for handoffs, analytics and billing.

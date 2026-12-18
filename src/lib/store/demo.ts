@@ -49,7 +49,7 @@ function seed(): DemoState {
         messages: [
           message("customer", "How long does standard shipping take?", [], at),
           message("ai", quote, [{ title: shipping[0], quote }], at + 2_000),
-          message("customer", "Do you offer gift wrapping?", [], at + 88_000),
+          message("customer", "Can I pick up my order in your store?", [], at + 88_000),
           message("ai", "I couldn't find that in our help documents, so I won't guess. I've asked a team member, and they will reply here.", [], at + 90_000),
         ],
       },
