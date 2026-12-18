@@ -92,7 +92,10 @@ describe("chunkText", () => {
 
 describe("readEnv", () => {
   it("is demo mode when nothing is set", () => expect(readEnv({ OPENAI_API_KEY: "" })).toBeNull());
+  it("stays in demo mode when the host adds only an OpenAI key", () => expect(readEnv({ OPENAI_API_KEY: "test" })).toBeNull());
   it("refuses a half-filled setup", () => {
-    expect(() => readEnv({ OPENAI_API_KEY: "test" })).toThrow(/SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY/);
+    expect(() => readEnv({ SUPABASE_URL: "https://x.supabase.co", OPENAI_API_KEY: "test" })).toThrow(
+      /: SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY$/,
+    );
   });
 });

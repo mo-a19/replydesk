@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no keys set, the app runs in a labelled demo mode:
+Open http://localhost:3000. With no Supabase keys set, the app runs in a labelled demo mode:
 
 - The shop, Northwind Outfitters, is made up.
 - Answers come from **keyword search, not an AI model**.
@@ -37,7 +37,7 @@ Open http://localhost:3000. With no keys set, the app runs in a labelled demo mo
 3. Copy `.env.example` to `.env.local` and fill in all four keys.
 4. Run `npm run dev`, create an account, name the workspace and add a document.
 
-The secret keys are only read on the server. A partly filled `.env.local` stops with an error instead of falling back to the demo.
+The secret keys are only read on the server. If you set some Supabase keys but miss one of the four, the app stops with an error instead of falling back to the demo.
 
 ## How an answer is made
 
