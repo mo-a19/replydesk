@@ -15,10 +15,20 @@ const MAX_VISITORS = 500;
 const shared = globalThis as typeof globalThis & { replydeskDemo?: Map<string, DemoState> };
 const memory = (shared.replydeskDemo ??= new Map());
 
+/**
+ * Reads the whole reply before returning it. Next.js hands out copies of each fetch reply, and
+ * the storage client waits forever when it tries to discard one, for example on a missing key.
+ */
+const wholeFetch: typeof fetch = async (input, init) => {
+  const reply = await fetch(input, { ...init, cache: "no-store" });
+  const body = await reply.arrayBuffer();
+  return new Response(body.byteLength ? body : null, { status: reply.status, headers: reply.headers });
+};
+
 /** Netlify runs many short-lived servers, so memory is not enough there. */
 function netlifyStore(): Store | null {
   try {
-    return getStore({ name: "demo", consistency: "strong" });
+    return getStore({ name: "demo", consistency: "strong", fetch: wholeFetch });
   } catch {
     return null; // Not on Netlify.
   }
